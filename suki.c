@@ -3,7 +3,7 @@
 
 #define LOGHAN_IMPLEMENTATION
 #define LOGHAN_STRIP_PREFIX
-#include "third_party/loghan.h"
+#include "thirdparty/loghan.h"
 
 #include "suki.h"
 

@@ -19,13 +19,21 @@
 
 #define SUKI_ABS(x) (x) > 0 ? (x) : -(x)
 
-#define SUKI_AT_LEAST(x, y) (((x) >= (y)) ? (x) : (y))
-#define SUKI_AT_MOST(x, y) (((x) <= (y)) ? (x) : (y))
-#define SUKI_IN_BETWEEN(t, a, b) ((t) < (a) ? (a) : (t) > (b) ? (b) : (t))
+#define SUKI_AT_LEAST(x, y)      ((x) >= (y) ? (x) : (y))
+#define SUKI_AT_MOST(x, y)       ((x) <= (y) ? (x) : (y))
+#define SUKI_IN_BETWEEN(t, a, b) ((t) <  (a) ? (a) : (t) > (b) ? (b) : (t))
 
 #define SUKI_UNUSED(val) (void)(val)
-
 #define SUKI_DEFER(val) do { res=val; goto defer; } while(0)
+
+// #define SUKI_UNIMPLEMENTED(msg) do {                                                                         \
+//                                     fprintf(stderr, "%s:%d: UNIMPLEMENTED: %s\n", __FILE__, __LINE__, msg);  \
+//                                     exit(1);                                                                 \
+//                                 } while (0)
+// #define SUKI_UNREACHABLE(msg)   do {                                                                         \
+//                                     fprintf(stderr, "%s:%d: UNREACHABLE: %s\n",   __FILE__, __LINE__, msg);  \
+//                                     exit(1);                                                                 \
+//                                 } while (0)
 
 void suki_paint_background(uint32_t* p, int pw, int ph, uint32_t clr)
 {
@@ -41,9 +49,9 @@ void suki_paint_rectangle(uint32_t* p, int pw, int ph, int rw, int rh, int x0, i
    x0 = SUKI_AT_LEAST(x0, 0);
    y0 = SUKI_AT_LEAST(y0, 0);
 
-   for(int y=y0; y<=rh+y0; ++y) {
+   for(int y=y0; y<rh+y0; ++y) {
       uint32_t* row = p + (size_t)y*(size_t)pw;
-      for(int x=x0; x<=rw+x0; ++x) {
+      for(int x=x0; x<rw+x0; ++x) {
          row[x] = clr;
       }
    }
@@ -61,12 +69,12 @@ void suki_paint_circle(uint32_t* p, int pw, int ph, int cx, int cy, int r, uint3
 
    int rsq=r*r;
 
-   for(int y=y0+1; y<y1; ++y) {
+   for(int y=y0; y<=y1; ++y) {
       int dy=y-cy;
       int dysq=dy*dy;
 
       uint32_t* row = p + (size_t)y*(size_t)pw;
-      for(int x=x0+1; x<x1; ++x) {
+      for(int x=x0; x<=x1; ++x) {
          int dx=x-cx;
          // https://www.matweb.cz/en/equation-of-a-circle/
          if((dx*dx) + dysq <= rsq) row[x] = clr;
