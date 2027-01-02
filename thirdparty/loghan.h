@@ -31,6 +31,8 @@
                                    together with LOGHAN_IMPLEMENTATION)
       #define LOGHANDEF            override the function linkage
       #define LOGHAN_STRIP_PREFIX  expose LOG, INFO, WARNING, ERROR and NOLOGS
+      #define LOGHAN_NO_COLOR      print level prefixes without ANSI color
+                                   codes
 
    LICENSE:
 
@@ -95,14 +97,20 @@ LOGHANDEF void loghan_logf(loghan_level level, const char *fmt, ...) LOGHAN_PRIN
 
 #include <stdlib.h>
 
+#ifdef LOGHAN_NO_COLOR
+#define LOGHAN_PREFIX(color, label) label ": "
+#else
+#define LOGHAN_PREFIX(color, label) "\x1b[" color "m" label ":\x1b[0m "
+#endif
+
 LOGHANDEF void loghan_vlog(loghan_level level, const char *fmt, va_list args)
 {
     const char *prefix;
 
     switch (level) {
-        case LOGHAN_INFO:    prefix = "\x1b[36mINFO:\x1b[0m ";    break;
-        case LOGHAN_WARNING: prefix = "\x1b[33mWARNING:\x1b[0m "; break;
-        case LOGHAN_ERROR:   prefix = "\x1b[31mERROR:\x1b[0m ";   break;
+        case LOGHAN_INFO:    prefix = LOGHAN_PREFIX("36", "INFO");    break;
+        case LOGHAN_WARNING: prefix = LOGHAN_PREFIX("33", "WARNING"); break;
+        case LOGHAN_ERROR:   prefix = LOGHAN_PREFIX("31", "ERROR");   break;
         case LOGHAN_NOLOGS:  return;
         default:
             fprintf(stderr, "%s:%d: UNREACHABLE: loghan_level\n", __FILE__, __LINE__);
